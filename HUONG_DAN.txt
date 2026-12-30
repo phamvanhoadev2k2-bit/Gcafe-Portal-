@@ -1,0 +1,6 @@
+GCAFE PORTAL - BỘ FILE ĐẦY ĐỦ
+
+1. Thư mục "web": tải CẢ 8 file bên trong lên cùng một chỗ trên hosting https.
+   Mở trang một lần khi có mạng, rồi chọn "Thêm vào màn hình chính".
+2. File "ban_mo_truc_tiep.html": mở thẳng trên máy để dùng thử (không cài thành app được).
+3. Đổi mật khẩu admin mặc định và sao lưu dữ liệu thường xuyên.
