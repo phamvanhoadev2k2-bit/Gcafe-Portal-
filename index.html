@@ -1253,7 +1253,10 @@ G=[['Tổng quan',['over']],['Giá và khuyến mãi',['price','combo','tet','de
 svg=k=>`<svg class="adm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${D4[k]||D4.over}"/></svg>`;
 V['Quản trị']=()=>{const ok=secs();if(!ok.includes(sec))sec=ok[0];
 const known=G.flatMap(g=>g[1]),groups=[...G,['Khác',ok.filter(k=>!known.includes(k))]];
-return`<div class="adm-g">${groups.map(([t,l])=>{const a=l.filter(k=>ok.includes(k));return a.length?`<h3>${t}</h3><div class="row chips">${a.map(k=>`<button class="${k==sec?'sel':''}" data-a="sec" data-i="${k}">${svg(k)}<span>${SEC[k]}</span></button>`).join('')}</div>`:''}).join('')}</div><h2 class="adm-t">${svg(sec)}${SEC[sec]}</h2>`+SV[sec]()};
+const gs=groups.map(([t,l])=>[t,l.filter(k=>ok.includes(k))]).filter(g=>g[1].length),cur=gs.find(g=>g[1].includes(sec))||gs[0],
+btnS=(k,label,on,ico)=>`<button class="${on?'sel':''}" data-a="sec" data-i="${k}">${ico?svg(k):''}<span>${label}</span></button>`,
+short={'Giá và khuyến mãi':'Giá & ưu đãi','Máy và vận hành':'Máy','Hệ thống và bảo mật':'Hệ thống'};
+return`<div class="adm-g"><div class="row chips adm-top">${gs.map(g=>btnS(g[1][0],short[g[0]]||g[0],g==cur,1)).join('')}</div>${cur[1].length>1?`<div class="row chips adm-sub">${cur[1].map(k=>btnS(k,SEC[k],k==sec)).join('')}</div>`:''}</div>`+SV[sec]()};
 if(me&&tab=='Quản trị')render()})()</script>
 <style id="v5">
 .dn label{display:block;margin:8px 0 4px;font-weight:600}.dn input{width:100%;box-sizing:border-box;min-height:44px;margin:0}
@@ -1380,6 +1383,8 @@ const items=[...document.querySelectorAll('#nav button[data-a]')].map(x=>{const 
 let h=`<button type="button" class="${x.classList.contains('sel')&&k!='Quản trị'?'sel':''}"${out?' data-out="1"':` data-n="${esc(k)}"`}>${x.innerHTML}</button>`;
 if(k=='Quản trị')h+=secs().map(c=>`<button type="button" class="sub${tab=='Quản trị'&&sec==c?' sel':''}" data-s="${c}">${SEC[c]}</button>`).join('');return h}).join('');
 w.innerHTML=`<nav><button type="button" data-x="1">✕ Đóng</button>${items}</nav>`;document.body.append(w);
+const rows=[...w.querySelectorAll('button[data-n],button[data-out]')];
+document.querySelectorAll('#nav button[data-a]').forEach((o,n)=>{const row=rows[n];if(!row||row.classList.contains('sel'))return;const was=o.classList.contains('sel');o.classList.remove('sel');const to=row.querySelectorAll('svg');o.querySelectorAll('svg').forEach((g,j)=>to[j]&&to[j].style.setProperty('color',getComputedStyle(g).color,'important'));if(was)o.classList.add('sel')});
 w.onclick=e=>{const t=e.target.closest('button');if(!t){if(e.target==w)w.remove();return}w.remove();const d=t.dataset;
 if(d.n)nav(d.n)?.click();else if(d.out)nav()?.click();else if(d.s){nav('Quản trị')?.click();document.querySelector(`#view button[data-a=sec][data-i="${d.s}"]`)?.click()}}};
 })()</script>
@@ -1497,4 +1502,17 @@ Object.assign(r,{from,to,hours:+h,price:r.pcs.reduce((a,i)=>a+rvPrice(D.pcs[i].z
 Object.assign(AI,{rvNew:'plus',rvSet:'gear',rvAct:'check',rvEdit:'edit'});
 })();
 </script>
+<style id="v15">
+.adm-g{margin-bottom:10px}
+.adm-g .chips.adm-top{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px}
+.adm-g .adm-top>button{flex-direction:column;justify-content:center;text-align:center;gap:3px;min-height:54px;padding:5px 2px;font-size:12px;line-height:1.2}
+.adm-g .chips.adm-sub{display:flex!important;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:6px;margin-top:6px;padding-bottom:4px}
+.adm-g .adm-sub,.adm-g .adm-sub *{touch-action:pan-x pan-y}
+.adm-g .adm-sub>button{flex:0 0 auto!important;width:auto!important;white-space:nowrap;min-height:38px;padding:4px 12px;font-size:13px}
+@media(max-width:899px){#nav.open button:not(#_){min-height:54px!important;padding:4px 2px!important;font-size:11px!important;line-height:1.15}#nav.open button svg.i{width:20px!important;height:20px!important}#nav.open button .adi{display:none!important}}
+</style>
+<style id="v16">
+#go:not(#g0):not(#g1):not(#g2):not(#g3):not(#g4):not(#g5){background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--ink)!important}
+#go:not(#g0):not(#g1):not(#g2):not(#g3):not(#g4):not(#g5) :is(svg,span,adm-i){color:var(--ink)!important}
+</style>
 </body></html>
