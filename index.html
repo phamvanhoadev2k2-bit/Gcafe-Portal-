@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a2f35">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffffff">
 <title>Quản lý quán net</title>
 <meta name="claude:search" content="Web app mẫu quản lý quán net: sơ đồ máy, tính tiền giờ và combo, ví hội viên, order đồ ăn, kho, báo cáo ca và nhật ký thao tác. Dữ liệu lưu trên trình duyệt.">
 
-<script>try{var t=localStorage.getItem('qn_theme')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')</script>
+<script>document.documentElement.dataset.theme='light'</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon-48.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GCAFE"><style>
 :root{color-scheme:light;--bg:#f4f6fa;--card:#fff;--ink:#172033;--mut:#5b667a;--line:#dfe4ec;--soft:#eef1f6;--navy:#14213a;--navy2:#22324f;--onnavy:#c5cfe0;--line-n:#31425f;--btn:#0b5fe8;--btn-soft:#eaf0fd;--btn-line:#bdcdf5;--acc:#0b5fe8;--edge:#b7c0ce;--down:#e8ebf1;--on:#14764a;--warn:#8f5b00;--amber:#eaa61e;--amber-soft:#fff8e8;--bad:#c2303a;--bad-soft:#fdf0f1;--bad-line:#eebfc3;--disp:'Chakra Petch',system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{touch-action:pan-x pan-y}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:14px/1.55 'Be Vietnam Pro',system-ui,sans-serif}
@@ -678,10 +678,10 @@ const mine=()=>kid!=null&&D.pcs[kid].s?{i:kid,p:D.pcs[kid],s:D.pcs[kid].s}:null;
 const enough=(p,extra)=>!p.s.mem||mem(p.s.mem).bal+mem(p.s.mem).bonus>=timeCost(p)+svc(p.s)+extra;
 Object.assign(A,{
 buyFood(){const k0=mine();if(!k0)return;const{i,p,s}=k0;const opts=c=>D.items.map((x,k)=>[k,`${x.n} - ${f(sp(x))} (còn ${x.q})`,x.c,x.q]).filter(o=>o[3]>0&&(!c||o[2]==c));
-ask('Gọi món, mua đồ',[['Danh mục',[['','Tất cả'],...Object.entries(CAT)]],['Món',opts('')],['Số lượng','number',1]],([_,k,n])=>{const x=D.items[k];n=+n;
+ask('Gọi món, mua đồ',[['Danh mục',[['','Tất cả'],...Object.entries(CAT)]],['Món',opts('')],['Số lượng','number',1],['Hình thức thanh toán',[['','Chọn hình thức'],['Chuyển khoản/QR','Chuyển khoản/QR'],['Tiền mặt','Tiền mặt'],['Ghi nợ','Ghi nợ']]]],([_,k,n,pay])=>{const x=D.items[k];n=+n;
 if(p.s!==s)return'Phiên đã kết thúc';if(s.end&&now()>=s.end)return'Đã hết giờ, hãy mua thêm giờ trước';if(!x)return'Hãy chọn món';
-if(!(Number.isInteger(n)&&n>0&&n<=20))return'Số lượng từ 1 đến 20';if(n>x.q)return'Không đủ hàng';if(!enough(p,sp(x)*n))return'Số dư không đủ';
-x.q-=n;x.out+=n;const oid=now();for(let c=0;c<n;c++)s.orders.push({n:x.n,p:sp(x),oid,ts:oid,by:who(s)});D.orders.push({pc:i+1,t:n+' × '+x.n,ts:oid,done:false,oid,item:x.n,n});audit(who(s)+' gọi '+n+' × '+x.n)});
+if(!(Number.isInteger(n)&&n>0&&n<=20))return'Số lượng từ 1 đến 20';if(n>x.q)return'Không đủ hàng';if(!pay)return'Hãy chọn hình thức thanh toán';
+x.q-=n;x.out+=n;const oid=now();D.orders.push({pc:i+1,t:n+' × '+x.n+' ('+pay+')',ts:oid,done:false,oid,item:x.n,n,price:sp(x),pay,who:who(s),mem:s.mem||0});audit(who(s)+' gọi '+n+' × '+x.n+' ('+pay+')')});
 $('f0').onchange=()=>$('f1').innerHTML=opts($('f0').value).map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('')},
 buyCombo(){const k0=mine();if(!k0||!k0.s.mem)return;const{i,p,s}=k0,h=new Date().getHours(),ok=c=>inWin(h,c.from,c.to)&&inDate(c),l=D.combos.map((c,k)=>[k,c.n+' - '+f(c.p[p.z]),c]).filter(x=>ok(x[2]));
 if(!l.length)return say('Chưa có combo nào bán trong khung giờ này');
@@ -1233,7 +1233,7 @@ decorate();
 <script>
 ICN.check=['M3.850 8.620a4 4 0 014.780-4.770 4 4 0 016.740 0 4 4 0 014.780 4.780 4 4 0 010 6.740 4 4 0 01-4.770 4.780 4 4 0 01-6.750 0 4 4 0 01-4.780-4.770 4 4 0 010-6.760z','M3.850 8.620a4 4 0 014.780-4.770 4 4 0 016.740 0 4 4 0 014.780 4.780 4 4 0 010 6.740 4 4 0 01-4.770 4.780 4 4 0 01-6.750 0 4 4 0 01-4.780-4.770 4 4 0 010-6.760zM8.500 12l2.500 2.500 4.500-5','g'];
 </script>
-<script>(()=>{const r=document.documentElement,all=document.querySelectorAll('.th'),svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,SUN='M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M6.300 17.700l-1.400 1.400M19.100 4.900l-1.400 1.400',MOON='M12 3a6 6 0 009 9 9 9 0 11-9-9z',show=()=>{const d=r.dataset.theme=='dark',t=d?'Giao diện sáng':'Giao diện tối';all.forEach(b=>{b.innerHTML=svg(d?SUN:MOON)+'<span>'+t+'</span>';b.setAttribute('aria-label',t)});document.querySelector('meta[name=theme-color]').content=d?'#000000':'#ffffff'};all.forEach(b=>b.onclick=()=>{r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';try{localStorage.setItem('qn_theme',r.dataset.theme)}catch(e){}show()});show()})()</script>
+
 <script>if('serviceWorker' in navigator&&location.protocol!='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script><style id="v3">
 .medal,.hg-r .medal{fill:initial;stroke:initial;stroke-width:1;width:52px;height:52px;overflow:visible;filter:drop-shadow(0 2px 3px #0005)}.hg-r .medal{width:38px;height:38px}
 input.pwi:not(#_){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V7a5 5 0 0110 0v4' fill='none' stroke='%2364748b' stroke-width='2.4'/%3E%3Crect x='4' y='10' width='16' height='12' rx='3' fill='%23f5b301' stroke='%238a5200'/%3E%3Ccircle cx='12' cy='15' r='1.8' fill='%23522f00'/%3E%3Cpath d='M12 16v3' stroke='%23522f00' stroke-width='1.8'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:12px center!important;background-size:22px!important;padding-left:44px!important}
@@ -1813,6 +1813,11 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #toast svg{width:28px;height:28px;stroke-width:2.2}
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #toast u{left:18px;width:calc(100% - 36px);border-radius:3px}
 </style>
+<style id="fix-hover">
+/* iPhone giữ :hover sau khi chạm, làm các ô trong thẻ bị tô nền đặc */
+html:root .wrap tbody tr:hover td{background:transparent!important}
+#cbody{overscroll-behavior:contain}
+</style>
 <style id="chat-css">
 #cfab{position:fixed;right:14px;bottom:calc(94px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;font-weight:700;cursor:pointer}
 #cfab[hidden],#cpn[hidden],#nav.open~#cfab{display:none!important}
@@ -1857,6 +1862,41 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
 #cpn .ract{display:flex;gap:8px;margin-top:10px}#cpn .ract button{flex:1}
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .ract button.ry{background:#0a9f52!important;border-color:#0a9f52!important;color:#fff!important;font-weight:700}
 </style>
+<script id="order-pay">
+/* Khách gọi dịch vụ: chỉ ghi nhận tiền hoặc nợ khi quầy duyệt đơn */
+(()=>{
+const ok0=A.ordOk,no0=A.ordNo;
+A.ordOk=k=>{
+  const o=D.orders[k];if(o.no)return;
+  if(o.pay&&!o.paid){
+    const total=o.price*o.n,by=me?me.u:'';o.paid=true;
+    if(o.pay=='Ghi nợ'){
+      const key=debtKey(o.who,o.mem);
+      debts().push({id:debts().length+1,key,name:o.who,ts:now(),pc:o.pc,by,item:o.item,q:o.n,p:o.price,void:false});
+      o.debt=debts().length;
+      audit('Ghi nợ '+o.who+': '+o.n+' × '+o.item+' = '+f(total));
+    }else{
+      D.bills.push({id:D.bills.length+1,ts:now(),pc:o.pc,mem:o.mem,name:o.who,mins:0,secs:0,time:0,svc:total,method:o.pay,debt:0,
+        items:Array(o.n).fill(o.item),lines:Array.from({length:o.n},()=>({n:o.item,p:o.price,ts:o.ts,by:o.who})),by,void:false,payer:0});
+      audit('Thu '+f(total)+' ('+o.pay+') đơn '+o.item+' của '+o.who);
+    }
+  }
+  ok0(k);
+};
+A.ordNo=k=>{
+  const o=D.orders[k];if(!o.pay)return no0(k);
+  if(o.paid||o.no)return;
+  const it=item(o.item);if(it){it.q+=o.n;it.out-=o.n}
+  o.done=o.no=true;audit('Từ chối đơn '+o.t);
+};
+/* Hiện mã QR ngay trong hộp gọi món khi chọn chuyển khoản */
+const buy0=A.buyFood;
+A.buyFood=()=>{
+  qrFn=()=>{const x=D.items[$('f1').value],n=+$('f2').value;return x&&n>0?sp(x)*n:0};
+  buy0();qrFn=null;
+};
+})();
+</script>
 <script id="chat-js">
 /* ===== Chat: nội bộ (admin, nhân viên) và khách với quầy ===== */
 (()=>{
@@ -1889,23 +1929,29 @@ const title=(u,k)=>{
   return k[0]=='m'?'Hội viên: '+(mem(id)?.name||'đã xóa'):'Khách: '+(D.tickets[id-1]?.u||'');
 };
 /* Chọn người nhận: toàn bộ hoặc riêng từng người */
-let find='';
+let find='',kind='';
 function picker(u,body){
-  const inp=el('input');inp.type='search';inp.placeholder='Tìm hội viên hoặc nhân viên';inp.value=find;inp.style.cssText='font-size:16px;min-height:46px;padding:0 12px';
-  const list=el('div');body.append(inp,list);
-  const go=k=>{room=k;find='';drawn='';draw()};
-  const row=(name,sub,k)=>{const b=el('button','cth'),sp=el('span');b.type='button';b.style.marginBottom='8px';sp.append(el('b','',name),el('small','',sub));b.append(sp);b.onclick=()=>go(k);list.append(b)};
+  const inp=el('input');inp.type='search';inp.placeholder='Lọc theo tên hoặc SĐT';inp.setAttribute('aria-label','Lọc theo tên');inp.value=find;inp.style.cssText='font-size:16px;min-height:46px;padding:0 12px';
+  const tabs=el('div'),list=el('div');tabs.style.cssText='display:flex;gap:6px';body.append(inp,tabs,list);
+  const go=k=>{room=k;find='';kind='';drawn='';draw()};
+  const row=(name,sub,k)=>{const b=el('button','cth'),sp=el('span');b.type='button';b.style.marginBottom='8px';sp.append(el('b','',name),el('small','',sub));b.append(avatar(k=='all'||k=='staff'?'':name),sp);b.onclick=()=>go(k);list.append(b)};
+  const byName=(x,y)=>x.localeCompare(y,'vi',{numeric:true});
   const fill=()=>{
-    list.textContent='';const q_=plain(find),hit=n=>!q_||plain(n).includes(q_);
-    if(!q_){row('Tất cả hội viên','Mọi hội viên đều nhận được','all');row('Tất cả nhân viên','Nhóm admin và nhân viên','staff')}
-    D.users.filter(x=>x.on&&x.u!=u.name&&hit(x.u)).forEach(x=>row(x.u,x.r=='own'?'Admin':'Nhân viên',dm(u.name,x.u)));
-    D.mem.filter(m=>!m.del&&hit(m.name+' '+(m.phone||''))).forEach(m=>row(m.name,'Hội viên'+(m.phone?', '+m.phone:''),'m'+m.id));
+    [...tabs.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==kind));
+    list.textContent='';const q_=plain(find).trim(),hit=n=>!q_||plain(n).includes(q_);
+    if(!q_){if(kind!='s')row('Tất cả hội viên','Mọi hội viên đều nhận được','all');if(kind!='m')row('Tất cả nhân viên','Nhóm admin và nhân viên','staff')}
+    const st=kind=='m'?[]:D.users.filter(x=>x.on&&x.u!=u.name&&hit(x.u)).sort((a,b)=>byName(a.u,b.u));
+    const mb=kind=='s'?[]:D.mem.filter(m=>!m.del&&hit(m.name+' '+(m.phone||''))).sort((a,b)=>byName(a.name,b.name));
+    st.forEach(x=>row(x.u,x.r=='own'?'Admin':'Nhân viên',dm(u.name,x.u)));
+    mb.forEach(m=>row(m.name,'Hội viên'+(m.phone?', '+m.phone:''),'m'+m.id));
+    if(q_&&!st.length&&!mb.length)list.append(el('p','mut','Không tìm thấy tên này.'));
   };
+  [['','Tất cả'],['s','Nhân viên'],['m','Hội viên']].forEach(([k,t])=>{const b=el('button','',t);b.type='button';b.dataset.k=k;b.style.flex='1';b.onclick=()=>{kind=k;fill()};tabs.append(b)});
   inp.oninput=()=>{find=inp.value;fill()};fill();
 }
 const fab=document.createElement('button');fab.id='cfab';fab.type='button';fab.hidden=true;
 const pane=document.createElement('section');pane.id='cpn';pane.hidden=true;pane.setAttribute('aria-label','Chat');
-pane.innerHTML='<div class="chd"><button type="button" id="cback">Quay lại</button><b id="cttl"></b><button type="button" id="cx">Đóng</button></div><div id="cbody"></div><div id="cquick"></div><form id="cform"><input id="cin" type="text" maxlength="500" placeholder="Nhập tin nhắn" autocomplete="off" aria-label="Tin nhắn"><button type="submit">Gửi</button></form>';
+pane.innerHTML='<div class="chd"><button type="button" id="cback" aria-label="Quay lại"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="cttl"></b><button type="button" id="cx" aria-label="Đóng"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="cbody"></div><div id="cquick"></div><form id="cform"><input id="cin" type="text" maxlength="500" placeholder="Nhập tin nhắn" autocomplete="off" aria-label="Tin nhắn"><button type="submit" aria-label="Gửi"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>';
 document.body.append(fab,pane);
 /* Đơn dịch vụ gửi qua chat: mã, trạng thái, nút xử lý */
 const ICON={top:'M3 6h18v13H3zM3 10h18M7 15h4',add:'M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l3 2',food:'M4 3v7a3 3 0 006 0V3M7 3v18M17 3c-3 3-3 9 0 10v8',combo:'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9',issue:'M12 3L2 20h20zM12 9v5M12 17h.01',ask:'M4 4h16v13H9l-5 4zM8 10h8',help:'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4',bill:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',ok:'M12 3a9 9 0 100 18 9 9 0 000-18M8 12l3 3 5-6',no:'M12 3a9 9 0 100 18 9 9 0 000-18M9 9l6 6M15 9l-6 6'};
@@ -2000,6 +2046,13 @@ function report(){
   else D.orders.slice(wait.o).filter(o=>o.pc==wait.pc+1&&o.oid).forEach(o=>out.push([o.t,newQ('food',{ref:o.oid})]));
   if(out.length){wait=null;out.forEach(([t,q])=>post(u,u.id,t,q))}
 }
+/* tên trống = hội thoại nhóm */
+function avatar(name){
+  const a=el('i','av');
+  if(name)a.textContent=name.trim().charAt(0).toUpperCase();
+  else a.innerHTML='<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M16 3.5a4 4 0 010 7.5M18 14.5a6 6 0 014 5.5v1"/></svg>';
+  a.setAttribute('aria-hidden','true');return a;
+}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function draw(){
   const u=who_();
@@ -2010,18 +2063,19 @@ function draw(){
   fab.hidden=open;pane.hidden=!open;
   if(!open)return;
   if(!u.staff)room=u.id;
-  const now_=u.id+'|'+(C.v||0)+'|'+room+(room=='@pick'?'':'|'+C.m.length+'|'+(C.m.length?C.m[C.m.length-1].ts:0));
+  const now_=u.id+'|'+(room=='@pick'?'':C.v||0)+'|'+room+(room=='@pick'?'':'|'+C.m.length+'|'+(C.m.length?C.m[C.m.length-1].ts:0));
   if(now_===drawn)return;drawn=now_;
   const body=$id('cbody');body.textContent='';
   quick(u);$id('cback').hidden=!(u.staff&&room);$id('cform').hidden=!room||room=='@pick';
   $id('cttl').textContent=room=='@pick'?'Chọn người nhận':room?title(u,room):'Chat';
   if(room=='@pick'){picker(u,body);return}
   if(!room){
-    const nw=el('button','','Soạn tin mới');nw.type='button';nw.onclick=()=>{room='@pick';find='';drawn='';draw()};body.append(nw);
+    const nw=el('button','','Nhắn riêng nhân viên, hội viên');nw.type='button';nw.onclick=()=>{room='@pick';find='';kind='';drawn='';draw()};body.append(nw);
     rooms(u).forEach(k=>{
       const last=of(k).pop(),c=unread(u,k),b=el('button','cth'),s=el('span');b.type='button';
-      s.append(el('b','',title(u,k)),el('small','',last?last.n+': '+(last.q?NAME[last.q.type]+', '+(last.q.st=='wait'?'đang chờ':last.q.st=='ok'?'đã xong':'từ chối'):last.t):'Chưa có tin nhắn'));
-      b.append(s,el('b','',c?c+' mới':''));b.onclick=()=>{room=k;draw()};body.append(b);
+      const head=el('span','th1');head.append(el('b','',title(u,k)),el('time','',last?hhmm(last.ts):''));
+      s.append(head,el('small','',last?last.n+': '+(last.q?NAME[last.q.type]+', '+(last.q.st=='wait'?'đang chờ':last.q.st=='ok'?'đã xong':'từ chối'):last.t):'Chưa có tin nhắn'));
+      b.append(avatar(k=='staff'||k=='all'?'':title(u,k).replace(/^[^:]+: /,'')),s);if(c)b.append(el('em','',String(c)));b.onclick=()=>{room=k;draw()};body.append(b);
     });
     return;
   }
@@ -2041,7 +2095,15 @@ $id('cform').onsubmit=e=>{
 };
 /* Bàn phím iPhone: thu khung chat theo vùng còn nhìn thấy */
 const vv=window.visualViewport;
-if(vv){const fit=()=>{pane.style.height=vv.height+'px';pane.style.top=vv.offsetTop+'px'};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
+/* Chỉ cho vuốt trong danh sách tin nhắn khi còn cuộn được, tránh iOS kéo cả khung */
+let ty=0;
+pane.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+pane.addEventListener('touchmove',e=>{
+  const y=e.touches[0].clientY,dy=y-ty,b=$id('cbody');ty=y;
+  if(b.contains(e.target)){const max=b.scrollHeight-b.clientHeight;if(max>0&&!(dy>0&&b.scrollTop<=0)&&!(dy<0&&b.scrollTop>=max-1))return}
+  if(e.cancelable)e.preventDefault();
+},{passive:false});
+if(vv){const fit=()=>{pane.style.height=vv.height+'px';pane.style.top=Math.max(0,vv.offsetTop)+'px'};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
 addEventListener('storage',e=>{if(e.key==KEY){C=load();draw()}});
 setInterval(()=>{report();sync();draw()},700);draw();
 })();
@@ -2110,4 +2172,155 @@ const badge=()=>{
 setInterval(badge,800);
 })();
 </script>
+<style id="chat-glass">
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn{background:var(--wash),var(--base)!important;padding-left:14px;padding-right:14px}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .chd{gap:10px;padding:6px;border:1px solid var(--glass-edge);border-radius:28px;background:linear-gradient(165deg,var(--glass-line),transparent 45%),var(--glass);box-shadow:var(--lg-shadow);width:100%;max-width:640px;margin:0 auto;box-sizing:border-box}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .chd b{text-align:center;font-size:17px;letter-spacing:-.01em}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .chd:has(#cback[hidden]) b{text-align:left;padding-left:12px}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn :is(#cback,#cx){width:44px;height:44px;min-height:44px;padding:0!important;flex:none;display:grid;place-items:center;border-radius:50%!important;background:linear-gradient(160deg,var(--glass-line),transparent 60%),var(--glass)!important;color:var(--ink)!important;border:1px solid var(--glass-edge)!important;box-shadow:var(--lg-shadow)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn :is(#cback,#cx)[hidden]{display:none}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn :is(#cback,#cx) .ci{color:var(--ink)!important;stroke:currentColor!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn #cbody{padding:14px 2px}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn #cbody>button:not(.cth){min-height:50px;border-radius:25px!important;font-weight:700;background:linear-gradient(180deg,#3b90ff,#0a66e8)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px -8px rgba(10,102,232,.7)!important;margin-bottom:14px}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn button.cth{justify-content:flex-start;gap:12px;padding:12px 14px!important;border-radius:22px!important;flex:none}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .cth .av{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font-style:normal;font-weight:700;font-size:18px;color:#fff;background:linear-gradient(160deg,#7f93b5,#47597c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .cth .av .ci{color:#fff!important;stroke:#fff!important;width:24px;height:24px}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .cth>span{flex:1;min-width:0}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .cth .th1{display:flex;align-items:baseline;gap:8px}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .cth .th1 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .cth time{font-size:12px;font-weight:400;opacity:.6}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .cth small{margin-top:2px;font-size:13px}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .cth em{flex:none;font-style:normal;font-size:12px;font-weight:700;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;background:#0a6cf0;color:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .msg{padding:10px 14px;border-radius:22px;border-bottom-left-radius:7px;line-height:1.45;max-width:80%}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .msg.me{border-radius:22px;border-bottom-right-radius:7px;background:linear-gradient(170deg,#3f94ff,#0a66e8)!important;border:1px solid rgba(255,255,255,.3)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 18px -10px rgba(10,102,232,.8)}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .req{border-radius:24px}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn #cquick button{border-radius:20px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn #cform{gap:8px;padding:6px;border:1px solid var(--glass-edge);border-radius:30px;background:linear-gradient(165deg,var(--glass-line),transparent 45%),var(--glass);box-shadow:var(--lg-shadow);box-sizing:border-box}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn #cform[hidden]{display:none}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn #cform input{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 14px;min-height:44px;color:var(--ink)}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn #cform button{width:44px;height:44px;min-height:44px;padding:0!important;flex:none;display:grid;place-items:center;border-radius:50%!important;background:linear-gradient(180deg,#3b90ff,#0a66e8)!important;border:1px solid rgba(255,255,255,.35)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn #cform button .ci{color:#fff!important;stroke:#fff!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn input[type=search]{border-radius:24px!important;flex:none}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cfab{border-radius:26px!important}
+</style>
+<style id="palette">
+/* Một bảng màu: chữ xanh đen, nhấn xanh dương, đỏ chỉ cho thao tác xóa/khóa */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){--ink:#0f1b33!important;--mut:#475672!important;--acc:#0a5fd8!important;--base:#eaf0f9!important;--bg:#eaf0f9!important;--card:#fff!important;--line:#d5deec!important;--tabbg:#0a66e8!important;--tabfg:#fff!important;
+--glass:rgba(255,255,255,.66)!important;
+--wash:linear-gradient(180deg,#f7faff 0%,#eaf0f9 45%,#dfe8f6 100%)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body{color:var(--ink)}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#view,#nav,#dw,dialog,header) svg.i{color:var(--acc)!important;--ic:var(--acc)!important;stroke:currentColor}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(:is(button.sel,button.on-f,button[aria-pressed=true],#nav button.sel,#dw button.sel),.seg input:checked+span,#ok){background:linear-gradient(180deg,#2f86fb,#0a5fd8)!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 18px -9px rgba(10,95,216,.75)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(:is(button.sel,button.on-f,button[aria-pressed=true],#nav button.sel,#dw button.sel),.seg input:checked+span,#ok) :is(svg,svg.i,span,em:not(.bdg)){color:#fff!important;--ic:#fff!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) svg.zi{background:linear-gradient(160deg,#2f86fb,#0a5fd8)!important;color:#fff!important;stroke:#fff!important;--ic:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#view,dialog) button:is(.xred,[data-a^=del],[data-a=lock],[data-a=userLock],[data-a=refund],[data-a=reqNo],[data-a=ordNo],[data-x]) :is(svg,svg.i){color:#fff!important;--ic:#fff!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .tl{background:linear-gradient(160deg,#fff,#e3eeff)!important;box-shadow:inset 0 0 0 1px #cfe0fb!important;border-radius:14px!important}
+/* menu đặc hơn để nút đỏ phía sau không lem màu vào chữ */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw nav){background:rgba(255,255,255,.94)!important}
+</style>
+<style id="multi-color">
+/* Mỗi nhóm chức năng một màu; icon là ô màu bo góc */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw,#view,#cquick) button{--k1:#2f86fb;--k2:#0a5fd8;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw) button:is([data-i="Duyệt đơn"],[data-i="Hóa đơn"],[data-i="Dịch vụ & kho"]){--k1:#22b565;--k2:#0b8a45;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw) button:is([data-i="Bán combo"],[data-i="Hội viên"],[data-i="Game & ứng dụng"]){--k1:#9b6bff;--k2:#6d35d9;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw) button:is([data-i="Hạng & thưởng"],[data-i="Báo cáo"],[data-i="Tài khoản"]){--k1:#ffd43b;--k2:#b57600;--kf:#b57600}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw) button:is([data-i="Công nợ"],[data-i="Phản hồi"]){--k1:#ff4d5e;--k2:#d91f33;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw) button:is([data-i="Quản trị"],[data-i="Nhật ký"],[data-i="Lịch sử của tôi"]){--k1:#3a4256;--k2:#111827;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button:is([data-a=pay],[data-a=top],[data-a=group],[data-a=open],[data-a=cnPay],[data-a=sell],[data-a=done],[data-a=reqOk],[data-a=ordOk],[data-a=doLogin]){--k1:#22b565;--k2:#0b8a45;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button:is([data-a=add],[data-a=reqAdd],[data-a=shift],[data-a=fee],[data-a=newZone]){--k1:#ffd43b;--k2:#b57600;--kf:#b57600}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button:is([data-a=give],[data-a=newMem],[data-a=buyCombo],[data-a=menu],[data-a=newCombo],[data-a=newGame],[data-a=editGame]){--k1:#9b6bff;--k2:#6d35d9;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button:is([data-a=power],[data-a=reset],[data-a=resetPc1],[data-a=move],[data-a=editPc],[data-a=pin],[data-a=userPass],[data-a=editItem],[data-a=cfg],[data-a=userPerm]){--k1:#3a4256;--k2:#111827;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button:is([data-a=delMem],[data-a=delPc],[data-a=delItem],[data-a=delGame],[data-a=lock],[data-a=userLock],[data-a=refund],[data-a=reqNo],[data-a=ordNo],[data-a=logout],[data-a=buyFood],[data-a=order]){--k1:#ff4d5e;--k2:#d91f33;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw nav) button svg.i{width:34px!important;height:34px!important;padding:7px!important;border-radius:11px!important;background:linear-gradient(160deg,var(--k1),var(--k2))!important;color:var(--kf)!important;stroke:var(--kf)!important;--ic:var(--kf)!important;fill:none!important;box-sizing:border-box!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 8px -3px rgba(15,27,51,.4)}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button[data-a]:not(.xred,.ap-stat) svg.i{width:26px!important;height:26px!important;padding:5px!important;border-radius:8px!important;flex:none;background:linear-gradient(160deg,var(--k1),var(--k2))!important;color:var(--kf)!important;stroke:var(--kf)!important;--ic:var(--kf)!important;fill:none!important;box-sizing:border-box!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 8px -3px rgba(15,27,51,.4)}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw nav) button svg.i path,html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button svg.i path{fill:none!important;stroke:var(--kf,currentColor)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw nav) button.sel{background:#e2ecfd!important;color:var(--ink)!important;border:1px solid #9dbdf5!important;box-shadow:none!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .ap-stat.on-f{background:#e2ecfd!important;color:var(--ink)!important;border:2px solid #0a66e8!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .ap-stat.on-f :is(b,span:not(.tl)){color:var(--ink)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .tl.yellow{--k1:#ffd43b;--k2:#b57600;--kf:#b57600}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .tl.blue{--k1:#2f86fb;--k2:#0a5fd8;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .tl.orange{--k1:#9b6bff;--k2:#6d35d9;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .tl.green{--k1:#22b565;--k2:#0b8a45;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .tl.red{--k1:#ff4d5e;--k2:#d91f33;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view :is(.ap-stat,.ap,.ap-empty) .tl{width:38px!important;height:38px!important;border-radius:12px!important;display:grid;place-items:center;background:linear-gradient(160deg,var(--k1),var(--k2))!important;border:0!important;box-shadow:none!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view :is(.ap-stat,.ap,.ap-empty) .tl svg.i{background:none!important;color:var(--kf)!important;stroke:var(--kf)!important;--ic:var(--kf)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view :is(.ap-stat,.ap,.ap-empty) .tl svg.i path{fill:none!important;stroke:var(--kf)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open #more{font-size:0!important;width:46px!important;height:46px!important;min-height:46px!important;padding:0!important;border-radius:50%!important;align-self:center;justify-self:center;display:grid!important;place-items:center;background:#111827!important;border:0!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open #more svg.i{width:22px!important;height:22px!important;padding:0!important;margin:0!important;background:none!important;box-shadow:none;color:#fff!important;stroke:#fff!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open #more svg.i path{stroke:#fff!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw nav) button:not(#more),html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav:not(.open) #more{height:auto!important;min-height:64px!important;padding:6px 2px!important;gap:4px!important;line-height:1.2!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw nav) button[data-a=logout]{--k1:#ff4d5e;--k2:#d91f33;--kf:#fff}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open #more{position:relative!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open #more svg.i{position:absolute!important;left:12px!important;top:12px!important;right:auto!important;bottom:auto!important;transform:none!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button:is(.xred,[data-a^=del],[data-a=lock],[data-a=userLock],[data-a=refund],[data-a=reqNo],[data-a=ordNo]) svg.i,html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button[data-a=detail][aria-expanded=true] svg.i{background:none!important;box-shadow:none!important;color:#fff!important;stroke:#fff!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button:is(.xred,[data-a^=del],[data-a=lock],[data-a=userLock],[data-a=refund],[data-a=reqNo],[data-a=ordNo]) svg.i path,html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button[data-a=detail][aria-expanded=true] svg.i path{stroke:#fff!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open{max-height:calc(100dvh - 110px)!important;overflow-y:auto!important;overscroll-behavior:contain;row-gap:2px!important;padding-top:6px!important;padding-bottom:6px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open button:not(#more){min-height:58px!important;padding:3px 2px!important;gap:2px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open button:not(#more) svg.i{width:32px!important;height:32px!important;margin:0 auto!important}
+</style>
+<style id="flat-icons">
+/* Icon không nền, cùng cỡ, căn giữa đều */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw,#view,#cquick) button, html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .tl{--kf:var(--k2)}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw,#view,#cquick) :is(button,.tl) svg{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--k2)!important;stroke:var(--k2)!important;--ic:var(--k2)!important;flex:none!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw,#view,#cquick) :is(button,.tl) svg path{fill:none!important;stroke:var(--k2)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw nav) button svg.i{width:26px!important;height:26px!important;margin:0 auto!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw nav) button:not(#more),html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav:not(.open) #more{white-space:normal!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center;gap:5px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button[data-a]:not(.ap-stat,.tile button,[hidden],[data-a=minAll],[data-a=minOne],[data-a=doLogin]){display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:8px!important;text-align:center;min-height:48px!important;padding:8px 10px!important;line-height:1.25!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button[data-a]:not(.ap-stat) svg.i{width:22px!important;height:22px!important;margin:0!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view :is(.ap-stat,.ap,.ap-empty) .tl{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;width:30px!important;height:30px!important;display:grid!important;place-items:center!important;margin-left:auto;margin-right:auto}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .ap .tl{margin:0}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view :is(.ap-stat,.ap,.ap-empty) .tl svg.i{width:28px!important;height:28px!important;margin:0!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .ap-stat{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;text-align:center}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .ap-stat>span:not(.tl){display:flex;flex-direction:column;align-items:center}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .ph{display:flex!important;align-items:center!important;gap:12px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) svg.zi{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;width:36px!important;height:36px!important;flex:none;color:var(--z,#0a5fd8)!important;stroke:var(--z,#0a5fd8)!important;--ic:var(--z,#0a5fd8)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) svg.zi path{fill:none!important;stroke:currentColor!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button:is(.xred,[data-a^=del],[data-a=lock],[data-a=userLock],[data-a=refund],[data-a=reqNo],[data-a=ordNo],[data-a=detail][aria-expanded=true]) svg.i{color:#fff!important;stroke:#fff!important;--ic:#fff!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button:is(.xred,[data-a^=del],[data-a=lock],[data-a=userLock],[data-a=refund],[data-a=reqNo],[data-a=ordNo],[data-a=detail][aria-expanded=true]) svg.i path{stroke:#fff!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open #more svg.i{width:22px!important;height:22px!important;margin:0!important;color:#fff!important;stroke:#fff!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open #more svg.i path{stroke:#fff!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .cth .av:has(svg){background:none!important;box-shadow:none!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cpn .cth .av svg{color:#0a5fd8!important;stroke:#0a5fd8!important;width:28px;height:28px}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open button:not(#more),html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav:not(.open) button:nth-child(-n+4),html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav:not(.open) #more{display:flex!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open button:not(#more){height:62px!important;min-width:0!important;overflow:visible}
+/* menu mở: icon thẳng một hàng, chữ bắt đầu cùng độ cao */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open button:not(#more){justify-content:flex-start!important;padding:8px 2px 0!important;height:66px!important;margin:0!important;align-self:start!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open button:not(#more) svg.i{height:26px!important;min-height:26px!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view :is(.ph svg.i,div.pic){background:none!important;box-shadow:none!important;border:0!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view .ph svg.i{color:#0a5fd8!important;stroke:#0a5fd8!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view :is(.stats,.kpi)>div div{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button:is(.sel,.on-f,[aria-pressed=true]):not(.ap-stat) svg,html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #view button:is(.sel,.on-f,[aria-pressed=true]):not(.ap-stat) svg path{color:#fff!important;stroke:#fff!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav button:not(.sel,#more):hover{background:transparent!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav:not(.open) button{white-space:nowrap!important}
+</style>
+<style id="light-only">
+:root{color-scheme:light}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.th,#th2){display:none!important}
+</style>
+<style id="chat-fab">
+/* Nền tối: xanh navy thay cho đen */
+/* Nút Chat đặc hơn để chữ phía sau không lẫn vào */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cfab{background:linear-gradient(180deg,#3b90ff,#0a66e8)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px -8px rgba(5,40,110,.7)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #cfab svg{color:#fff!important;stroke:#fff!important}
+</style>
+<style id="menu-neutral">
+/* Menu: nút Đăng xuất và Đóng không tô đỏ; ẩn nút Chat khi menu đang mở */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open :is(button[data-a=logout],#more,button[data-x]){background:linear-gradient(160deg,var(--glass-line),transparent 55%),var(--glass)!important;color:var(--ink)!important;border:1px solid var(--glass-edge)!important;box-shadow:var(--lg-shadow)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #nav.open :is(button[data-a=logout],#more,button[data-x]) :is(svg,svg.i,span){color:var(--ink)!important;stroke:currentColor!important}
+body:has(#nav.open) #cfab{display:none!important}
+</style>
+<style id="liquid-glass">
+/* Kính lỏng: viền bắt sáng, vệt phản chiếu, bóng mềm. Nền chỉ một tông xanh xám */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){--base:#e4eaf4!important;--glass:rgba(255,255,255,.55)!important;--glass-line:rgba(255,255,255,.95)!important;--glass-edge:rgba(255,255,255,.95)!important;
+--wash:radial-gradient(110vmax 60vmax at 15% -10%,#fff 0,transparent 60%),radial-gradient(90vmax 70vmax at 100% 55%,#c3d2ea 0,transparent 65%),radial-gradient(80vmax 60vmax at 0% 100%,#d0dbee 0,transparent 65%)!important;
+--lg-shadow:inset 0 1px 0 #fff,inset 0 -1px 1px rgba(255,255,255,.7),0 0 0 .5px rgba(40,62,100,.16),0 10px 26px -8px rgba(40,62,100,.24)}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)[data-theme=dark]{--base:#080b11!important;--glass:rgba(150,170,205,.13)!important;--glass-line:rgba(215,230,255,.17)!important;--glass-edge:rgba(210,226,255,.17)!important;
+--wash:radial-gradient(110vmax 60vmax at 15% -10%,#24324c 0,transparent 62%),radial-gradient(90vmax 70vmax at 100% 55%,#162238 0,transparent 65%),radial-gradient(80vmax 60vmax at 0% 100%,#121c2e 0,transparent 65%)!important;
+--lg-shadow:inset 0 1px 0 rgba(235,243,255,.24),inset 0 -1px 1px rgba(200,218,255,.10),0 10px 28px -8px rgba(0,0,0,.65)}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(header,.lg .lform,.price .zones div,.pc,.ap,.ap-stat,.stats div,.kpi div,.tile>div,.hg,.od,.ac details,.wrap tr,.empty,.ap-empty,.cn-total,.cn-card,.rp-head,.rp-sum div,.ac-k div,#cpn .cth,#cpn .req,#cpn .msg:not(.me)){background:linear-gradient(155deg,var(--glass-line) 0,transparent 34%,transparent 72%,var(--glass) 100%),var(--glass)!important;border:1px solid var(--glass-edge)!important;box-shadow:var(--lg-shadow)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(button,input:not([type=radio],[type=checkbox]),select,textarea,.seg){box-shadow:var(--lg-shadow)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .seg :is(input+span,button){box-shadow:none!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#nav,#dw nav){background:linear-gradient(165deg,var(--glass-line),transparent 45%),color-mix(in srgb,var(--base) 55%,transparent)!important;box-shadow:var(--lg-shadow)!important}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) dialog{background:linear-gradient(165deg,var(--glass-line),transparent 35%),color-mix(in srgb,var(--base) 86%,transparent)!important;box-shadow:var(--lg-shadow)!important}
+</style>
 </body></html>
